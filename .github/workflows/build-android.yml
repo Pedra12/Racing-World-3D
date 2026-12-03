@@ -1,0 +1,37 @@
+name: Build Racing World 3D for Android
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build-android:
+    runs-on: ubuntu-latest
+    container:
+      image: barichello/godot-ci:4.4.1
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Import and validate Godot project
+        run: |
+          godot --headless --editor --path . --quit
+
+      - name: Export Android APK
+        run: |
+          mkdir -p build
+          godot --headless --path . --export-debug "Android" build/RacingWorld3D.apk
+
+      - name: Verify APK
+        run: |
+          test -s build/RacingWorld3D.apk
+          file build/RacingWorld3D.apk
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Racing-World-3D-Android
+          path: build/RacingWorld3D.apk
+          if-no-files-found: error
+          retention-days: 14
