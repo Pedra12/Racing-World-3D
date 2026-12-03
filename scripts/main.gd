@@ -122,6 +122,10 @@ func _build_track() -> void:
 	_add_barriers()
 
 func _add_road_triangle(surface: SurfaceTool, a: Vector3, b: Vector3, c: Vector3) -> void:
+	if (b - a).cross(c - a).y < 0.0:
+		var swap := b
+		b = c
+		c = swap
 	surface.set_normal(Vector3.UP)
 	surface.set_uv(Vector2(0, 0))
 	surface.add_vertex(a)
