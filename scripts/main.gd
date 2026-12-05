@@ -113,9 +113,22 @@ func _build_track() -> void:
 	var road_instance := MeshInstance3D.new()
 	road_instance.mesh = road_mesh
 	road_body.add_child(road_instance)
-	var road_collision := CollisionShape3D.new()
-	road_collision.shape = road_mesh.create_trimesh_shape()
-	road_body.add_child(road_collision)
+	# Colisao segmentada: mais robusta que uma unica malha concava
+	# para o RigidBody3D do carro, inclusive em curvas e mudancas de altura.
+	for i in range(TRACK_SEGMENTS):
+		var t0 := float(i) / float(TRACK_SEGMENTS)
+		var t1 := float(i + 1) / float(TRACK_SEGMENTS)
+		var p0 := _track_point(t0)
+		var p1 := _track_point(t1)
+		var midpoint := (p0 + p1) * 0.5
+		var tangent := (p1 - p0).normalized()
+		var road_collision := CollisionShape3D.new()
+		var collision_box := BoxShape3D.new()
+		collision_box.size = Vector3(ROAD_WIDTH, 0.5, p0.distance_to(p1) * 1.3)
+		road_collision.shape = collision_box
+		road_collision.position = midpoint - Vector3.UP * 0.22
+		road_collision.look_at(midpoint + tangent, Vector3.UP)
+		road_body.add_child(road_collision)
 	add_child(road_body)
 
 	_add_track_markings()
@@ -233,7 +246,7 @@ func _add_mountain(pos: Vector3, radius: float, height: float) -> void:
 func _spawn_car() -> void:
 	car = CAR_SCRIPT.new()
 	car.name = "PlayerCar"
-	car.position = _track_point(0.0) + Vector3.UP * 1.8
+	car.position = _track_point(0.0) + Vector3.UP * 0.52
 	car.rotation.y = 0.0
 	add_child(car)
 
