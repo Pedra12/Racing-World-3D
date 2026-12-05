@@ -20,7 +20,7 @@ jobs:
       - name: Install Java and Android build tools
         run: |
           apt-get update
-          apt-get install -y --no-install-recommends openjdk-17-jdk unzip curl
+          apt-get install -y --no-install-recommends openjdk-17-jdk unzip curl file
           export JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64
           export PATH="$JAVA_HOME/bin:$ANDROID_HOME/cmdline-tools/cmdline-tools/bin:$ANDROID_HOME/platform-tools:$PATH"
           yes | sdkmanager --sdk_root="$ANDROID_HOME" --licenses
